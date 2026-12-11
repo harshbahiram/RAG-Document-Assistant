@@ -51,7 +51,26 @@ function Dashboard() {
   };
 
   useEffect(() => {
-    fetchDocuments();
+    let mounted = true;
+
+    const loadDocuments = async () => {
+      try {
+        const data = await getDocuments();
+        if (mounted) setDocuments(data);
+      } catch (err) {
+        if (mounted) {
+          setError(err.response?.data?.detail || "Failed to load documents.");
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    loadDocuments();
+
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const handleUpload = async (file) => {

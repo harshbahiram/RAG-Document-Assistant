@@ -1,6 +1,5 @@
-
 import axios from "axios";
-import { supabase } from "../lib/supabase";
+import { neonAuth } from "../lib/neon";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -9,7 +8,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   async (config) => {
-    const { data, error } = await supabase.auth.getSession();
+    const { data, error } = await neonAuth.getSession();
 
     if (error) {
       throw error;

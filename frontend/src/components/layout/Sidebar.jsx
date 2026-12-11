@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import { signOut } from "../../services/auth";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import logo from "../../../public/favicon.ico";
 
 const navigation = [

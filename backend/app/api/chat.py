@@ -6,7 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.db.database import get_authenticated_db
 from app.core.security import get_current_user
 from app.schemas.chat import (
     AskQuestionRequest,
@@ -28,7 +28,7 @@ router = APIRouter(
 )
 def ask_question(
     request: AskQuestionRequest,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_authenticated_db),
     user_id: UUID = Depends(get_current_user),
 ):
     try:
