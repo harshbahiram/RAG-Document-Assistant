@@ -1,22 +1,29 @@
-
 from functools import lru_cache
 from uuid import UUID
 
 import jwt
 from jwt import PyJWKClient
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.config import SUPABASE_URL, SUPABASE_JWKS_URL
+from fastapi import Depends, HTTPException, status
+from fastapi.security import (
+    HTTPAuthorizationCredentials,
+    HTTPBearer,
+)
+
+from app.core.config import (
+    NEON_JWKS_URL,
+    NEON_JWT_ISSUER,
+    NEON_JWT_AUDIENCE,
+)
 
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-@lru_cache
+@lru_cache(maxsize=1)
 def get_jwks_client():
     return PyJWKClient(
-        SUPABASE_JWKS_URL,
+        NEON_JWKS_URL,
         cache_keys=True,
         lifespan=3600,
         timeout=10,
@@ -44,20 +51,16 @@ def get_current_user(
         payload = jwt.decode(
             token,
             signing_key.key,
-            algorithms=["ES256", "RS256"],
-            audience="authenticated",
-            issuer=f"{SUPABASE_URL.rstrip('/')}/auth/v1",
+            algorithms=["EdDSA"],
+            audience=NEON_JWT_AUDIENCE,
+            issuer=NEON_JWT_ISSUER,
             options={
                 "require": ["exp", "sub", "iss", "aud"],
             },
             leeway=30,
         )
 
-        user_id = UUID(payload["sub"])
-
-        return user_id
+        return UUID(payload["sub"])
 
     except (jwt.PyJWTError, ValueError, KeyError, TypeError):
-        raise unauthorized
-    except Exception:
         raise unauthorized

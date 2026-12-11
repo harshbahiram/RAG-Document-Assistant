@@ -1,21 +1,29 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   getSession,
   onAuthStateChange,
 } from "../services/auth";
 
-const AuthContext = createContext(null);
+import { AuthContext } from "./AuthContextCore";
 
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const updateSession = useCallback((currentSession) => {
+    setSession(currentSession);
+    setUser(currentSession?.user ?? null);
+  }, []);
+
+  const refreshSession = useCallback(async () => {
+    const currentSession = await getSession();
+
+    updateSession(currentSession);
+
+    return currentSession;
+  }, [updateSession]);
 
   useEffect(() => {
     let mounted = true;
@@ -25,11 +33,10 @@ export const AuthProvider = ({ children }) => {
         const currentSession = await getSession();
 
         if (mounted) {
-          setSession(currentSession);
-          setUser(currentSession?.user ?? null);
+          updateSession(currentSession);
         }
       } catch (error) {
-        console.error("Failed to load authentication session:", error);
+        console.error("Failed to load session:", error);
       } finally {
         if (mounted) {
           setIsLoading(false);
@@ -39,25 +46,27 @@ export const AuthProvider = ({ children }) => {
 
     initializeAuth();
 
-    const subscription = onAuthStateChange((event, currentSession) => {
-      if (mounted) {
-        setSession(currentSession);
-        setUser(currentSession?.user ?? null);
-        setIsLoading(false);
+    const subscription = onAuthStateChange(
+      (event, currentSession) => {
+        if (mounted) {
+          updateSession(currentSession);
+          setIsLoading(false);
+        }
       }
-    });
+    );
 
     return () => {
       mounted = false;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
-  }, []);
+  }, [updateSession]);
 
   const value = {
     session,
     user,
     isLoading,
     isAuthenticated: !!user,
+    refreshSession,
   };
 
   return (
@@ -65,14 +74,4 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-
-  return context;
 };

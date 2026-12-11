@@ -1,10 +1,14 @@
-
-import { supabase } from "../lib/supabase";
+import { neonAuth } from "../lib/neon";
 
 export const signUp = async (email, password) => {
-  const { data, error } = await supabase.auth.signUp({
+  const { data, error } = await neonAuth.signUp({
     email,
     password,
+    options: {
+      data: {
+        displayName: email.split("@")[0],
+      },
+    },
   });
 
   if (error) throw error;
@@ -12,7 +16,7 @@ export const signUp = async (email, password) => {
 };
 
 export const signIn = async (email, password) => {
-  const { data, error } = await supabase.auth.signInWithPassword({
+  const { data, error } = await neonAuth.signInWithPassword({
     email,
     password,
   });
@@ -22,20 +26,20 @@ export const signIn = async (email, password) => {
 };
 
 export const signOut = async () => {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await neonAuth.signOut();
 
   if (error) throw error;
 };
 
 export const getSession = async () => {
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await neonAuth.getSession();
 
   if (error) throw error;
   return data.session;
 };
 
 export const onAuthStateChange = (callback) => {
-  const { data } = supabase.auth.onAuthStateChange(
+  const { data } = neonAuth.onAuthStateChange(
     (event, session) => {
       callback(event, session);
     }

@@ -10,7 +10,7 @@ from fastapi import (
 )
 from sqlalchemy.orm import Session
 
-from app.db.database import get_db
+from app.db.database import get_authenticated_db
 from app.core.security import get_current_user
 from app.services.document_service import (
     create_document,
@@ -36,7 +36,7 @@ MAX_FILE_SIZE = 20 * 1024 * 1024  # 20 MB
 
 @router.get("/", response_model=list[DocumentResponse])
 def list_documents(
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_authenticated_db),
     user_id: UUID = Depends(get_current_user),
 ):
     return get_all_documents(db, user_id)
@@ -45,7 +45,7 @@ def list_documents(
 @router.post("/upload", response_model=DocumentResponse)
 async def upload_document(
     file: UploadFile = File(...),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_authenticated_db),
     user_id: UUID = Depends(get_current_user),
 ):
     if not file.filename:
@@ -103,7 +103,7 @@ async def upload_document(
 )
 def extract_document_endpoint(
     document_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_authenticated_db),
     user_id: UUID = Depends(get_current_user),
 ):
     try:
@@ -126,7 +126,7 @@ def extract_document_endpoint(
 @router.post("/{document_id}/process")
 def process_document_endpoint(
     document_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_authenticated_db),
     user_id: UUID = Depends(get_current_user),
 ):
     try:
@@ -152,7 +152,7 @@ def process_document_endpoint(
 @router.delete("/{document_id}")
 def delete_document_endpoint(
     document_id: UUID,
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_authenticated_db),
     user_id: UUID = Depends(get_current_user),
 ):
     try:

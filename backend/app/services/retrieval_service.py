@@ -46,7 +46,7 @@ def retrieve_relevant_chunks(
         WITH semantic_matches AS (
             SELECT matched.*
             FROM public.match_document_chunks(
-                CAST(:query_embedding AS extensions.vector(384)),
+                CAST(:query_embedding AS public.vector(384)),
                 CAST(:user_id AS UUID),
                 :match_count,
                 CAST(:filter_document_id AS UUID)

@@ -1,30 +1,39 @@
 
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { signIn } from "../services/auth";
+import { AuthContext } from "../context/AuthContextCore";
 
 const Login = () => {
   const navigate = useNavigate();
+  const { refreshSession } = useContext(AuthContext);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
-    setIsLoading(true);
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
+  setIsLoading(true);
 
-    try {
-      await signIn(email.trim(), password);
-      navigate("/", { replace: true });
-    } catch (err) {
-      setError(err.message || "Unable to sign in.");
-    } finally {
-      setIsLoading(false);
+  try {
+    await signIn(email.trim(), password);
+
+    const session = await refreshSession();
+
+    if (!session?.user) {
+      throw new Error("Unable to establish authentication session.");
     }
-  };
+
+    navigate("/", { replace: true });
+  } catch (err) {
+    setError(err.message || "Unable to sign in.");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">

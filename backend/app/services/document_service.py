@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Document
 from app.services.storage_service import upload_pdf, delete_pdf
-from app.core.config import SUPABASE_BUCKET_NAME
+from app.core.config import NEON_STORAGE_BUCKET
 
 
 def create_document(
@@ -24,7 +24,7 @@ def create_document(
             id=document_id,
             user_id=user_id,
             filename=filename,
-            storage_bucket=SUPABASE_BUCKET_NAME,
+            storage_bucket=NEON_STORAGE_BUCKET,
             storage_path=storage_path,
             mime_type="application/pdf",
             file_size=len(file_content),
